@@ -21,8 +21,8 @@ if (typeof parsed !== "object" || parsed === null || !("bounties" in parsed)) {
 }
 
 const bounties = (parsed as { bounties: unknown }).bounties;
-if (!Array.isArray(bounties) || bounties.length === 0) {
-  throw new Error("BOUNTY.json bounties must be a non-empty array");
+if (!Array.isArray(bounties) || bounties.length !== 2) {
+  throw new Error("BOUNTY.json bounties must list exactly the two sponsor bounties");
 }
 
 const seen = new Set<string>();
@@ -34,7 +34,7 @@ for (const entry of bounties) {
   if (url.protocol !== "https:" || url.hostname !== "make.fun") {
     throw new Error(`bounty URL must be https://make.fun/... : ${entry}`);
   }
-  if (!url.pathname.startsWith("/bounty/") || url.pathname.length <= "/bounty/".length) {
+  if (!/^\/bounty\/[^/]+$/.test(url.pathname)) {
     throw new Error(`bounty URL must point at /bounty/<slug> : ${entry}`);
   }
   if (seen.has(entry)) {
